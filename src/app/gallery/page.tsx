@@ -1,7 +1,9 @@
 import Image from "next/image";
-import { galleryItems } from "@/lib/gallery";
+import { getGalleryItems } from "@/lib/gallery";
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const galleryItems = await getGalleryItems();
+
   return (
     <main className="section">
       <div className="section-head">
@@ -14,18 +16,22 @@ export default function GalleryPage() {
           history stay behind verified client and admin access.
         </p>
       </div>
-      <div className="grid">
-        {galleryItems.map((item) => (
-          <article className="card" key={item.title}>
-            <Image alt={item.title} height={675} src={item.imageUrl} width={900} />
-            <div className="card-body">
-              <h3>{item.title}</h3>
-              <p>{item.story}</p>
-              <strong>{item.priceTag}</strong>
-            </div>
-          </article>
-        ))}
-      </div>
+      {galleryItems.length > 0 ? (
+        <div className="grid">
+          {galleryItems.map((item) => (
+            <article className="card" key={item.id ?? item.title}>
+              <Image alt={item.title} height={675} src={item.imageUrl} width={900} />
+              <div className="card-body">
+                <h3>{item.title}</h3>
+                <p>{item.story}</p>
+                {item.priceTag ? <strong>{item.priceTag}</strong> : null}
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p>No published albums yet. Check back soon.</p>
+      )}
     </main>
   );
 }

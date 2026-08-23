@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { galleryItems } from "@/lib/gallery";
+import { getGalleryItems } from "@/lib/gallery";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const galleryItems = (await getGalleryItems()).slice(0, 3);
+
   return (
     <main>
       <section className="hero">
@@ -57,17 +59,21 @@ export default function HomePage() {
             Open gallery
           </Link>
         </div>
-        <div className="grid">
-          {galleryItems.map((item) => (
-            <article className="card" key={item.title}>
-              <Image alt="" height={675} src={item.imageUrl} width={900} />
-              <div className="card-body">
-                <h3>{item.title}</h3>
-                <p>{item.story}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        {galleryItems.length > 0 ? (
+          <div className="grid">
+            {galleryItems.map((item) => (
+              <article className="card" key={item.id ?? item.title}>
+                <Image alt="" height={675} src={item.imageUrl} width={900} />
+                <div className="card-body">
+                  <h3>{item.title}</h3>
+                  <p>{item.story}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p>New gallery albums are on the way. Check back soon.</p>
+        )}
       </section>
     </main>
   );
