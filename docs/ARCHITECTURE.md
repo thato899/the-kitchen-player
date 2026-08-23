@@ -32,11 +32,12 @@ Both surfaces live in one Next.js codebase during the MVP so the project is easy
 
 ## Security Notes
 
-- iKhokha secrets must only be read in server-side API routes.
-- Booking endpoints should check Supabase session and verified profile status before persistence.
-- Admin pages should require an admin role from the database, not only a hidden URL.
-- Webhook routes must verify signatures before trusting payment status.
-- Receipts should be generated from server-side payment records, not from client-submitted totals.
+- iKhokha secrets must only be read in server-side API routes. (`src/lib/ikhokha.ts`, called only from Route Handlers.)
+- Booking endpoints check the Supabase session before persistence (`POST /api/bookings` returns 401 without one). Verified-profile gating on `profiles.verification_status` is stored but not yet enforced as a hard blocker — currently any authenticated client can book; a future pass can require `verification_status = 'verified'`.
+- Admin pages require `profiles.role = 'admin'` from the database (`src/app/admin/layout.tsx`, `src/lib/auth.ts#requireAdmin`), not only a hidden URL. All admin writes double-check this server-side in each Route Handler, not just in the layout.
+- Webhook routes verify the `IK-SIGN` HMAC before trusting payment status (`src/app/api/payments/ikhokha/callback/route.ts`), and status transitions are idempotent (`src/lib/payments.ts#shouldAdvancePaymentStatus`) so a redelivered webhook can't double-charge a receipt/email.
+- Receipts are generated from the server-side `payments`/`bookings` rows fetched via the service-role client, never from client-submitted totals.
+- All privileged writes (profile creation, payment/webhook persistence, storage uploads) use the Supabase **service-role** key (`src/lib/supabase/admin.ts`), which bypasses Row Level Security by design — that key must never reach the client bundle.
 
 ## Dependency Audit Note
 

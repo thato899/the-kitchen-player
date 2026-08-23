@@ -290,6 +290,18 @@ textarea {
   text-align: left;
 }
 
+[role="alert"] {
+  border-left: 3px solid var(--clay);
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+
+[role="status"] {
+  border-left: 3px solid var(--olive);
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+
 @media (max-width: 900px) {
   .hero,
   .dashboard,
